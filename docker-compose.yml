@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    container_name: giftlink-backend
+    ports:
+      - "3060:3060"
+    environment:
+      - MONGO_URL=${MONGO_URL}
+      - MONGO_DB=${MONGO_DB:-giftdb}
+      - JWT_SECRET=${JWT_SECRET}
+      - PORT=3060
+    restart: unless-stopped
+
+  sentiment:
+    build: ./sentiment
+    container_name: giftlink-sentiment
+    ports:
+      - "3070:3070"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: giftlink-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+      - sentiment
+    restart: unless-stopped
